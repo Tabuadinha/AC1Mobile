@@ -1,0 +1,71 @@
+package com.example.ac1;
+
+public class BancoHelper  extends SQLiteOpenHelper {
+
+    public BancoHelper(Context context) {
+        super(context, "contatos.db", null, 1);}
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE contatos (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "email TEXT, nome TEXT, telefone INTEGER," +
+                ", cidade TEXT, favorito INTEGER)");
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int i, int i1) {}
+
+    public void inserir(Contatos f) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("nome", f.nome);
+        cv.put("cidade", f.cidade);
+        cv.put("telefone", f.telefone);
+        cv.put("email", f.email ? 1 : 0);
+        db.insert("categoria", null, cv);
+    }
+
+    public void atualizar(Contatos f) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("nome", f.nome);
+        cv.put("cidade", f.cidade);
+        cv.put("telefone", f.telefone);
+        cv.put("email", f.email ? 1 : 0);
+        db.update("Contatos", cv, "id=?", new String[]{String.valueOf(f.id)});
+    }
+
+    public void deletar(int id) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("contatos", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public List<Contatos> listar(String Favoritos) {
+        List<Contatos> lista = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        if (Favoritos.equals("Todos")) {
+
+        Cursor c;
+            c = db.rawQuery("SELECT * FROM contatos", null);
+        } else {
+            c = db.rawQuery("SELECT * FROM contatos WHERE Favoritos=?", new String[]{Favoritos});
+        }
+
+        while (c.moveToNext()) {
+            lista.add(new Contatos(
+                    c.getInt(0),
+                    c.getString(1),
+                    c.getString(2),
+                    c.getInt(3),
+                    c.getFloat(4),
+                    c.getString(5),
+                    c.getInt(6) == 1
+            ));
+        }
+        return lista;
+    }
+}
+
+
+
+
